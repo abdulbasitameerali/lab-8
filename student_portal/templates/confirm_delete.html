@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block title %}Remove {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<div class="narrow-container">
+  <a class="back-crumb" href="{{ url_for('portal.view_student', student_id=student.id) }}">← Keep student record</a>
+
+  <section class="panel danger-panel">
+    <div class="danger-badge" aria-hidden="true">!</div>
+    <p class="section-tag">CONFIRM DELETION</p>
+    <h1>Remove {{ student.full_name }}?</h1>
+    <p class="subtitle">
+      You are about to permanently delete roll number <strong class="mono-inline">{{ student.roll_number }}</strong>
+      ({{ student.department }}, {{ student.semester }}) from the SQLite registry. This cannot be undone.
+    </p>
+
+    <form method="post" class="danger-actions">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-danger" type="submit">Yes, Remove Permanently</button>
+      <a class="btn btn-secondary" href="{{ url_for('portal.view_student', student_id=student.id) }}">Cancel</a>
+    </form>
+  </section>
+</div>
+{% endblock %}

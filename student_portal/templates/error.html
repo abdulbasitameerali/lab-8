@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% block title %}{{ code }} Error{% endblock %}
+
+{% block content %}
+<div class="narrow-container">
+  <section class="panel danger-panel">
+    <div class="danger-badge">{{ code }}</div>
+    <p class="section-tag">HTTP {{ code }}</p>
+    <h1>{{ heading }}</h1>
+    <p class="subtitle">{{ message }}</p>
+    <div class="danger-actions">
+      <a class="btn btn-primary" href="{{ url_for('portal.dashboard') }}">Return to Directory</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

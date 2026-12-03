@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% block title %}{{ student.full_name }} ({{ student.roll_number }}){% endblock %}
+
+{% block content %}
+<div class="narrow-container">
+  <a class="back-crumb" href="{{ url_for('portal.dashboard') }}">← Back to student directory</a>
+
+  <section class="panel profile-panel">
+    <div class="profile-banner">
+      <div class="profile-identity">
+        <span class="initials-avatar avatar-xl">{{ student.full_name[0]|upper }}</span>
+        <div>
+          <div class="profile-badges">
+            <span class="roll-chip">{{ student.roll_number }}</span>
+            <span class="status-pill status-{{ student.status|lower|replace(' ', '-') }}">{{ student.status }}</span>
+          </div>
+          <h1>{{ student.full_name }}</h1>
+          <p class="subtitle">{{ student.department }} · {{ student.semester }}</p>
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <a class="btn btn-primary" href="{{ url_for('portal.edit_student', student_id=student.id) }}">Edit Profile</a>
+        <a class="btn btn-danger-outline" href="{{ url_for('portal.remove_student', student_id=student.id) }}">Remove</a>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-item">
+        <span class="detail-label">Roll Number</span>
+        <span class="detail-value mono-inline">{{ student.roll_number }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Academic Program</span>
+        <span class="detail-value">{{ student.department }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Current Semester</span>
+        <span class="detail-value">{{ student.semester }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Email Address</span>
+        <span class="detail-value">
+          {% if student.email %}
+            <a class="text-link" href="mailto:{{ student.email }}">{{ student.email }}</a>
+          {% else %}
+            <span class="muted">Not provided</span>
+          {% endif %}
+        </span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Enrolled On</span>
+        <span class="detail-value mono-inline">{{ student.created_at }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Last Updated</span>
+        <span class="detail-value mono-inline">{{ student.updated_at }}</span>
+      </div>
+      <div class="detail-item detail-full">
+        <span class="detail-label">Academic Notes</span>
+        <p class="detail-notes">
+          {% if student.notes %}{{ student.notes }}{% else %}<span class="muted">No academic notes recorded.</span>{% endif %}
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

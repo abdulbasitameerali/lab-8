@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d3b36">
+  <title>{% block title %}Directory{% endblock %} · ScholarDesk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a class="brand" href="{{ url_for('portal.dashboard') }}">
+          <span class="brand-badge" aria-hidden="true">SD</span>
+          <span class="brand-text">
+            <strong>ScholarDesk</strong>
+            <small>Academic CRUD · Lab 08</small>
+          </span>
+        </a>
+
+        <div class="owner-pill">
+          <span class="owner-label">Submitted by</span>
+          <strong>{{ portal_owner }}</strong>
+          <span class="mono-id">{{ portal_roll }}</span>
+        </div>
+
+        <nav class="side-nav" aria-label="Primary navigation">
+          <a href="{{ url_for('portal.dashboard') }}" class="nav-item {% if request.endpoint == 'portal.dashboard' and request.args.get('status', 'All') == 'All' %}active{% endif %}">
+            <span>Student Directory</span>
+            <span class="nav-count">{{ sidebar_stats.total }}</span>
+          </a>
+          <a href="{{ url_for('portal.add_student') }}" class="nav-item {% if request.endpoint == 'portal.add_student' %}active{% endif %}">
+            <span>Enroll Student</span>
+            <span class="nav-plus">+</span>
+          </a>
+          <a href="{{ url_for('portal.dashboard', status='Active') }}" class="nav-item {% if request.endpoint == 'portal.dashboard' and request.args.get('status') == 'Active' %}active{% endif %}">
+            <span>Active Standing</span>
+            <span class="nav-count">{{ sidebar_stats.active }}</span>
+          </a>
+          <a href="{{ url_for('portal.dashboard', status='On Leave') }}" class="nav-item {% if request.endpoint == 'portal.dashboard' and request.args.get('status') == 'On Leave' %}active{% endif %}">
+            <span>On Leave</span>
+            <span class="nav-count">{{ sidebar_stats.on_leave }}</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="storage-card">
+          <span class="storage-dot" aria-hidden="true"></span>
+          <div>
+            <strong>SQLite Storage</strong>
+            <p>Local persistent database</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <main class="workspace-main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="toast-stack" role="status" aria-live="polite">
+              {% for category, message in messages %}
+                <div class="toast toast-{{ category }}">
+                  <span class="toast-marker" aria-hidden="true">✓</span>
+                  <span>{{ message }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="workspace-footer">
+        <span>ScholarDesk Student Portal · Lab 08</span>
+        <span>Designed &amp; built by <strong>{{ portal_owner }}</strong> (<span class="mono-inline">{{ portal_roll }}</span>)</span>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>

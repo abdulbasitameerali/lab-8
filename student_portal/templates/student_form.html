@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+{% block title %}{% if editing %}Edit {{ student.full_name }}{% else %}Enroll Student{% endif %}{% endblock %}
+
+{% block content %}
+<div class="narrow-container">
+  <a class="back-crumb" href="{% if editing %}{{ url_for('portal.view_student', student_id=student.id) }}{% else %}{{ url_for('portal.dashboard') }}{% endif %}">
+    ← {% if editing %}Back to student profile{% else %}Back to directory{% endif %}
+  </a>
+
+  <section class="panel form-panel">
+    <div class="form-head">
+      <p class="section-tag">{% if editing %}UPDATE RECORD{% else %}NEW ENROLLMENT{% endif %}</p>
+      <h1>{% if editing %}Edit Student Profile{% else %}Enroll a New Student{% endif %}</h1>
+      <p class="subtitle">
+        {% if editing %}
+          Modify academic details and save changes to the SQLite registry.
+        {% else %}
+          Enter the student's roll number, academic program, and contact details.
+        {% endif %}
+      </p>
+    </div>
+
+    {% if errors %}
+      <div class="alert-danger" role="alert">
+        <strong>Please fix {{ errors|length }} field{% if errors|length != 1 %}s{% endif %} before saving:</strong>
+        <ul>
+          {% for msg in errors.values() %}
+            <li>{{ msg }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <form method="post" class="student-form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label for="roll_number">Roll Number <span class="req">*</span></label>
+          <input
+            id="roll_number"
+            name="roll_number"
+            type="text"
+            value="{{ student.roll_number }}"
+            maxlength="24"
+            placeholder="e.g. 24-ST-022"
+            class="mono-input {% if errors.roll_number %}has-error{% endif %}"
+            required
+          >
+          {% if errors.roll_number %}
+            <span class="field-error">{{ errors.roll_number }}</span>
+          {% endif %}
+        </div>
+
+        <div class="field-group">
+          <label for="full_name">Full Name <span class="req">*</span></label>
+          <input
+            id="full_name"
+            name="full_name"
+            type="text"
+            value="{{ student.full_name }}"
+            maxlength="120"
+            placeholder="e.g. Abdul Basit"
+            class="{% if errors.full_name %}has-error{% endif %}"
+            required
+          >
+          {% if errors.full_name %}
+            <span class="field-error">{{ errors.full_name }}</span>
+          {% endif %}
+        </div>
+
+        <div class="field-group">
+          <label for="department">Department <span class="req">*</span></label>
+          <input
+            id="department"
+            name="department"
+            type="text"
+            value="{{ student.department }}"
+            maxlength="80"
+            placeholder="e.g. Software Engineering"
+            class="{% if errors.department %}has-error{% endif %}"
+            required
+          >
+          {% if errors.department %}
+            <span class="field-error">{{ errors.department }}</span>
+          {% endif %}
+        </div>
+
+        <div class="field-group">
+          <label for="semester">Semester <span class="req">*</span></label>
+          <select id="semester" name="semester" class="{% if errors.semester %}has-error{% endif %}">
+            {% for sem in semesters %}
+              <option value="{{ sem }}" {% if student.semester == sem %}selected{% endif %}>{{ sem }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.semester %}
+            <span class="field-error">{{ errors.semester }}</span>
+          {% endif %}
+        </div>
+
+        <div class="field-group">
+          <label for="email">University Email <span class="opt">Optional</span></label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            value="{{ student.email }}"
+            maxlength="254"
+            placeholder="student@university.edu"
+            class="{% if errors.email %}has-error{% endif %}"
+          >
+          {% if errors.email %}
+            <span class="field-error">{{ errors.email }}</span>
+          {% endif %}
+        </div>
+
+        <div class="field-group">
+          <label for="status">Academic Standing</label>
+          <select id="status" name="status" class="{% if errors.status %}has-error{% endif %}">
+            {% for st in statuses %}
+              <option value="{{ st }}" {% if student.status == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.status %}
+            <span class="field-error">{{ errors.status }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="notes">Academic Notes <span class="opt">Optional</span></label>
+        <textarea
+          id="notes"
+          name="notes"
+          rows="4"
+          maxlength="2000"
+          placeholder="Lab projects, advisor remarks, or study group info..."
+          class="{% if errors.notes %}has-error{% endif %}"
+        >{{ student.notes }}</textarea>
+        {% if errors.notes %}
+          <span class="field-error">{{ errors.notes }}</span>
+        {% endif %}
+      </div>
+
+      <div class="form-footer">
+        <button class="btn btn-primary" type="submit">
+          {% if editing %}Save Profile Changes{% else %}Create Student Record{% endif %}
+        </button>
+        <a class="btn btn-secondary" href="{% if editing %}{{ url_for('portal.view_student', student_id=student.id) }}{% else %}{{ url_for('portal.dashboard') }}{% endif %}">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "layout.html" %}
+{% block title %}Student Directory{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="section-tag">ACADEMIC REGISTRY</p>
+    <h1>Student Directory</h1>
+    <p class="subtitle">Manage student enrollments, roll numbers, departments, and standing records.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('portal.add_student') }}">+ Enroll Student</a>
+</header>
+
+<section class="kpi-grid" aria-label="Directory summary">
+  <article class="kpi-card">
+    <span class="kpi-label">Total Enrolled</span>
+    <strong class="kpi-value">{{ stats.total }}</strong>
+    <span class="kpi-note">Records in registry</span>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Active Standing</span>
+    <strong class="kpi-value">{{ stats.active }}</strong>
+    <span class="kpi-note">Currently attending</span>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Departments</span>
+    <strong class="kpi-value">{{ stats.departments }}</strong>
+    <span class="kpi-note">Academic programs</span>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-controls">
+    <div class="filter-tabs" role="tablist" aria-label="Filter by student standing">
+      {% for st in status_filters %}
+        <a
+          class="filter-tab {% if active_status == st %}is-active{% endif %}"
+          href="{{ url_for('portal.dashboard', q=query, status=st, sort=active_sort) }}"
+        >{{ st }}</a>
+      {% endfor %}
+    </div>
+
+    <form class="search-bar" action="{{ url_for('portal.dashboard') }}" method="get" role="search">
+      <input type="hidden" name="status" value="{{ active_status }}">
+      <label class="sr-only" for="q">Search students</label>
+      <input
+        id="q"
+        type="search"
+        name="q"
+        value="{{ query }}"
+        placeholder="Search roll no, name, or department..."
+      >
+      <label class="sr-only" for="sort">Sort by</label>
+      <select id="sort" name="sort" onchange="this.form.submit()">
+        <option value="name" {% if active_sort == 'name' %}selected{% endif %}>Sort: Name (A–Z)</option>
+        <option value="roll" {% if active_sort == 'roll' %}selected{% endif %}>Sort: Roll No.</option>
+        <option value="newest" {% if active_sort == 'newest' %}selected{% endif %}>Sort: Recently Added</option>
+      </select>
+      <button class="btn btn-secondary" type="submit">Apply</button>
+      {% if query or active_status != 'All' %}
+        <a class="btn btn-ghost" href="{{ url_for('portal.dashboard') }}">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if students %}
+    <div class="table-wrap">
+      <table class="directory-table">
+        <thead>
+          <tr>
+            <th>Roll No.</th>
+            <th>Student</th>
+            <th>Program &amp; Semester</th>
+            <th>Standing</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+            <tr>
+              <td>
+                <a class="roll-chip" href="{{ url_for('portal.view_student', student_id=student.id) }}">
+                  {{ student.roll_number }}
+                </a>
+              </td>
+              <td>
+                <div class="student-cell">
+                  <span class="initials-avatar">{{ student.full_name[0]|upper }}</span>
+                  <div>
+                    <a class="student-name" href="{{ url_for('portal.view_student', student_id=student.id) }}">
+                      {{ student.full_name }}
+                    </a>
+                    <div class="student-email">
+                      {% if student.email %}
+                        {{ student.email }}
+                      {% else %}
+                        No email provided
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="dept-name">{{ student.department }}</div>
+                <div class="semester-sub">{{ student.semester }}</div>
+              </td>
+              <td>
+                <span class="status-pill status-{{ student.status|lower|replace(' ', '-') }}">
+                  {{ student.status }}
+                </span>
+              </td>
+              <td class="actions-cell">
+                <a class="action-link" href="{{ url_for('portal.view_student', student_id=student.id) }}">View</a>
+                <a class="action-link" href="{{ url_for('portal.edit_student', student_id=student.id) }}">Edit</a>
+                <a class="action-link danger" href="{{ url_for('portal.remove_student', student_id=student.id) }}">Remove</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-box">
+      <div class="empty-badge">No Records</div>
+      <h2>No matching student records</h2>
+      <p>
+        {% if query or active_status != 'All' %}
+          No students matched your current search or filter criteria.
+        {% else %}
+          Your directory has no enrolled students yet.
+        {% endif %}
+      </p>
+      <div class="empty-actions">
+        {% if query or active_status != 'All' %}
+          <a class="btn btn-secondary" href="{{ url_for('portal.dashboard') }}">Clear Filters</a>
+        {% endif %}
+        <a class="btn btn-primary" href="{{ url_for('portal.add_student') }}">+ Enroll Student</a>
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

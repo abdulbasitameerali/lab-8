@@ -1,0 +1,20 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Flask instance & local SQLite database
+instance/
+*.db
+*.sqlite3
+
+# Test & IDE files
+.pytest_cache/
+.coverage
+.vscode/
+.idea/
